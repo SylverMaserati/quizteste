@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descubra seu Potencial de Renda • Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .question-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .option {
+            transition: all 0.3s ease;
+        }
+        
+        .option:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        
+        .option.selected {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+        }
+        
+        .progress-bar {
+            transition: width 0.4s ease;
+        }
+        
+        .result-image {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 via-white to-teal-50 min-h-screen">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white shadow-sm py-4 px-6 flex items-center justify-between border-b">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-600 rounded-2xl flex items-center justify-center text-white text-2xl">💰</div>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">RendaDigital</h1>
+                    <p class="text-xs text-emerald-600 font-medium">Sua renda online inteligente</p>
+                </div>
+            </div>
+            <div class="text-sm text-gray-500">Quiz • 8 perguntas</div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="p-6">
+            
+            <!-- Intro Screen -->
+            <div id="intro-screen" class="text-center py-12">
+                <div class="mb-8">
+                    <img src="https://picsum.photos/id/201/600/400" 
+                         alt="Livros, dinheiro e sucesso financeiro" 
+                         class="mx-auto rounded-3xl shadow-2xl w-full max-w-md">
+                </div>
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Descubra seu potencial de ganhar dinheiro na internet</h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-md mx-auto">
+                    Responda 8 perguntas rápidas e receba uma análise personalizada + <span class="font-semibold text-emerald-600">20% OFF</span> no RendaDigital Pro.
+                </p>
+                <button onclick="startQuiz()" 
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xl px-10 py-4 rounded-2xl flex items-center gap-3 mx-auto transition">
+                    <span>Começar o Quiz</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <p class="text-xs text-gray-400 mt-6">Leva menos de 2 minutos</p>
+            </div>
+
+            <!-- Question Screen -->
+            <div id="question-screen" class="hidden">
+                <div class="mb-6">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="font-medium text-gray-600" id="question-counter">1 de 8</span>
+                        <span class="font-medium text-emerald-600" id="progress-text">12%</span>
+                    </div>
+                    <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="progress-bar h-2 bg-emerald-500 rounded-full w-1/8"></div>
+                    </div>
+                </div>
+
+                <div class="question-card bg-white rounded-3xl p-8 shadow-xl">
+                    <h3 id="question-text" class="text-2xl font-semibold text-gray-800 mb-8 leading-tight"></h3>
+                    
+                    <div id="options-container" class="grid grid-cols-1 gap-4">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-8">
+                    <button onclick="prevQuestion()" 
+                            id="prev-btn"
+                            class="hidden px-6 py-3 text-gray-500 hover:text-gray-700 font-medium flex items-center gap-2">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Anterior</span>
+                    </button>
+                    <button onclick="nextQuestion()" 
+                            id="next-btn"
+                            class="hidden ml-auto px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-2xl">
+                        Próxima
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden">
+                <div class="bg-white rounded-3xl overflow-hidden shadow-2xl">
+                    <!-- Result Header -->
+                    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 p-8 text-white text-center">
+                        <h2 class="text-3xl font-bold mb-2" id="result-title">Parabéns!</h2>
+                        <p class="text-emerald-100" id="result-subtitle"></p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <div class="flex justify-center -mt-16 mb-6">
+                            <img id="result-image" 
+                                 src="https://picsum.photos/id/201/600/400" 
+                                 alt="RendaDigital Pro" 
+                                 class="result-image w-48 h-48 object-cover rounded-3xl shadow-2xl border-8 border-white">
+                        </div>
+                        
+                        <div class="text-center mb-8">
+                            <div id="score-badge" 
+                                 class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 text-sm font-medium px-5 py-2 rounded-3xl">
+                            </div>
+                        </div>
+                        
+                        <p id="result-text" class="text-gray-600 text-lg leading-relaxed text-center mb-10"></p>
+                        
+                        <!-- Product Offer -->
+                        <div class="bg-gray-50 border border-gray-100 rounded-2xl p-6 mb-8">
+                            <div class="flex gap-6 items-center">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <span class="text-3xl">💰</span>
+                                        <div>
+                                            <h4 class="font-semibold text-xl">RendaDigital Pro</h4>
+                                            <p class="text-sm text-emerald-600">O método completo para ganhar dinheiro online</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-end gap-2">
+                                        <span class="text-4xl font-bold text-gray-800">R$ 179</span>
+                                        <span class="text-emerald-600 line-through text-lg">R$ 229</span>
+                                    </div>
+                                    <p class="text-emerald-600 font-medium">20% OFF com seu resultado!</p>
+                                </div>
+                                
+                                <div>
+                                    <button onclick="buyProduct()" 
+                                            class="bg-emerald-600 hover:bg-emerald-700 text-white px-10 py-6 rounded-2xl text-xl font-semibold shadow-lg transition flex flex-col items-center">
+                                        <span class="text-sm opacity-75">COMPRAR AGORA</span>
+                                        <span>Adquirir</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <button onclick="restartQuiz()" 
+                                    class="flex-1 py-4 border border-gray-300 rounded-2xl font-medium hover:bg-gray-50">
+                                Refazer Quiz
+                            </button>
+                            <button onclick="shareResult()" 
+                                    class="flex-1 py-4 bg-gray-800 text-white rounded-2xl font-medium hover:bg-black">
+                                Compartilhar Resultado
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data - Nicho: Ganhar Dinheiro na Internet
+        const questions = [
+            {
+                id: 1,
+                question: "Quantas horas por semana você dedica a aprender sobre renda online?",
+                options: [
+                    { text: "Menos de 2 horas", value: 1 },
+                    { text: "Entre 2 e 5 horas", value: 2 },
+                    { text: "Entre 5 e 10 horas", value: 3 },
+                    { text: "Mais de 10 horas", value: 4 }
+                ]
+            },
+            {
+                id: 2,
+                question: "Qual seu nível atual de conhecimento sobre formas de ganhar dinheiro na internet?",
+                options: [
+                    { text: "Iniciante total, estou perdido", value: 1 },
+                    { text: "Sei o básico, mas ainda confuso", value: 2 },
+                    { text: "Tenho boa base, mas resultados irregulares", value: 3 },
+                    { text: "Avançado, já gero resultados consistentes", value: 4 }
+                ]
+            },
+            {
+                id: 3,
+                question: "Você já teve alguma renda vindo da internet?",
+                options: [
+                    { text: "Nunca", value: 1 },
+                    { text: "Pouco (até R$ 500/mês)", value: 2 },
+                    { text: "R$ 500 a R$ 2.000/mês", value: 3 },
+                    { text: "Mais de R$ 2.000/mês", value: 4 }
+                ]
+            },
+            {
+                id: 4,
+                question: "Qual sua maior dificuldade para ganhar dinheiro online?",
+                options: [
+                    { text: "Não sei por onde começar", value: 1 },
+                    { text: "Falta de consistência e foco", value: 2 },
+                    { text: "Não consigo vender ou atrair clientes", value: 3 },
+                    { text: "Já tenho resultados, mas quero escalar", value: 4 }
+                ]
+            },
+            {
+                id: 5,
+                question: "Você costuma investir em cursos, ferramentas ou mentoria?",
+                options: [
+                    { text: "Quase nunca", value: 1 },
+                    { text: "Às vezes (pouco investimento)", value: 2 },
+                    { text: "Regularmente", value: 3 },
+                    { text: "Sim, vejo como investimento essencial", value: 4 }
+                ]
+            },
+            {
+                id: 6,
+                question: "Qual modelo de renda online mais te atrai?",
+                options: [
+                    { text: "Conteúdo (YouTube, Instagram, TikTok)", value: 3 },
+                    { text: "Afiliados ou Marketing Digital", value: 4 },
+                    { text: "Dropshipping ou e-commerce", value: 3 },
+                    { text: "Criação de produto digital próprio", value: 4 }
+                ]
+            },
+            {
+                id: 7,
+                question: "Você prefere métodos de renda...",
+                options: [
+                    { text: "Totalmente passivos (pouco esforço)", value: 2 },
+                    { text: "Híbrido (algum esforço + passivo)", value: 4 },
+                    { text: "Ativos (trabalho direto)", value: 3 },
+                    { text: "Escaláveis (podem crescer rápido)", value: 4 }
+                ]
+            },
+            {
+                id: 8,
+                question: "Qual sua principal meta financeira para os próximos 12 meses?",
+                options: [
+                    { text: "Ter uma renda extra de R$ 1.000–3.000", value: 3 },
+                    { text: "Substituir minha renda atual", value: 4 },
+                    { text: "Chegar a R$ 5.000–10.000/mês", value: 4 },
+                    { text: "Construir uma fonte de renda escalável", value: 4 }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+        let totalScore = 0;
+
+        function startQuiz() {
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            currentQuestion = 0;
+            answers = [];
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            
+            document.getElementById('question-counter').textContent = `${currentQuestion + 1} de ${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            document.getElementById('progress-text').textContent = `${Math.round(((currentQuestion + 1) / questions.length) * 100)}%`;
+            
+            document.getElementById('question-text').textContent = q.question;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = `option border-2 border-gray-200 hover:border-emerald-300 rounded-2xl p-5 cursor-pointer flex items-center gap-4 text-lg`;
+                div.innerHTML = `
+                    <div class="w-8 h-8 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold flex-shrink-0">${String.fromCharCode(65 + index)}</div>
+                    <span>${option.text}</span>
+                `;
+                div.onclick = () => selectOption(index);
+                container.appendChild(div);
+            });
+            
+            document.getElementById('prev-btn').classList.toggle('hidden', currentQuestion === 0);
+            document.getElementById('next-btn').classList.toggle('hidden', currentQuestion === questions.length - 1);
+        }
+
+        function selectOption(optionIndex) {
+            answers[currentQuestion] = optionIndex;
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.toggle('selected', i === optionIndex);
+            });
+            
+            setTimeout(() => {
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 420);
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            }
+        }
+
+        function calculateScore() {
+            totalScore = answers.reduce((sum, answerIndex, qIndex) => {
+                if (answerIndex !== undefined) {
+                    return sum + questions[qIndex].options[answerIndex].value;
+                }
+                return sum;
+            }, 0);
+            return totalScore;
+        }
+
+        function showResult() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const score = calculateScore();
+            const maxScore = 32;
+            const percentage = Math.round((score / maxScore) * 100);
+            
+            const resultImage = document.getElementById('result-image');
+            const resultTitle = document.getElementById('result-title');
+            const resultSubtitle = document.getElementById('result-subtitle');
+            const resultText = document.getElementById('result-text');
+            const scoreBadge = document.getElementById('score-badge');
+            
+            scoreBadge.innerHTML = `
+                <i class="fas fa-trophy"></i>
+                <span>${percentage}% de potencial</span>
+            `;
+            
+            if (percentage >= 80) {
+                resultTitle.textContent = "Você tem alto potencial!";
+                resultSubtitle.textContent = "Está pronto para escalar";
+                resultText.innerHTML = `Seu perfil mostra que você tem tudo para gerar uma ótima renda online. O <strong>RendaDigital Pro</strong> vai te ajudar a acelerar e profissionalizar seus resultados.`;
+                resultImage.src = "https://picsum.photos/id/201/600/400";
+            } else if (percentage >= 60) {
+                resultTitle.textContent = "Bom potencial, mas precisa de direção";
+                resultSubtitle.textContent = "Você está no caminho certo";
+                resultText.innerHTML = `Você já tem base, mas está faltando estratégia e consistência. O <strong>RendaDigital Pro</strong> foi feito para pessoas como você que querem resultados mais rápidos.`;
+                resultImage.src = "https://picsum.photos/id/133/600/400";
+            } else {
+                resultTitle.textContent = "Hora de começar do jeito certo!";
+                resultSubtitle.textContent = "Vamos construir sua renda online";
+                resultText.innerHTML = `Você está no início da jornada. Com o método certo, pode transformar sua realidade financeira. O <strong>RendaDigital Pro</strong> vai te guiar passo a passo.`;
+                resultImage.src = "https://picsum.photos/id/201/600/400";
+            }
+        }
+
+        function buyProduct() {
+            window.location.href = "https://youtu.be/-SrpWmR4XRQ?si=xeI7qSK4KLkps_VL";
+        }
+
+        function restartQuiz() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('intro-screen').classList.remove('hidden');
+        }
+
+        function shareResult() {
+            const text = "Acabei de fazer o quiz da RendaDigital e descobri meu potencial para ganhar dinheiro online! Quer descobrir o seu?";
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Meu resultado no Quiz RendaDigital',
+                    text: text,
+                });
+            } else {
+                alert("Compartilhado! (em um app real isso abriria redes sociais)");
+            }
+        }
+
+        console.log("%cQuiz RendaDigital carregado com sucesso! 💰", "color: #10b981; font-family: monospace");
+    </script>
+</body>
+</html>
